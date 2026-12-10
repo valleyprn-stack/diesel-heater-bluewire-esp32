@@ -17,7 +17,7 @@ The protocol itself is written up in **[docs/PROTOCOL.md](docs/PROTOCOL.md)** - 
 
 Pick one controller. Both need the Nano bridge.
 
-The earlier single-heater release (three page styles, chamber guard, Nano bridge v1.2) is commit [`4270e60`](https://github.com/valleyprn-stack/diesel-heater-bluewire-esp32/tree/4270e60c970272c7709458f5b9b8cf74da88f95e), tagged `v1.9.5`.
+The earlier single-heater release (three page styles, chamber guard, Nano bridge v1.2) is commit [`4270e60`](https://github.com/valleyprn-stack/diesel-heater-bluewire-esp32/tree/4270e60c970272c7709458f5b9b8cf74da88f95e).
 
 ## What it does
 
