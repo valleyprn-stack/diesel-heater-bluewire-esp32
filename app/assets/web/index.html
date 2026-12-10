@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06080b">
+<title>Shed Heaters</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="faceBg" aria-hidden="true"></div>
+<div id="app">
+  <header class="top">
+    <div>
+      <h1>SHED HEATERS</h1>
+      <p class="sub" id="sub">Connecting…</p>
+    </div>
+    <button id="bell" class="icon-btn notch" type="button" aria-label="Notifications">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path id="bellX" d="M3 3l18 18" style="display:none"></path></svg>
+    </button>
+  </header>
+
+  <div id="banners" aria-live="polite"></div>
+
+  <main>
+    <!-- HOME with a home style picked (v2.5.0, faces.js) -->
+    <section id="v-home" class="view" aria-label="Home" hidden></section>
+
+    <!-- DASHBOARD (Classic home) / HEATERS tab with any other home style -->
+    <section id="v-dash" class="view" aria-label="Dashboard">
+      <div id="cards" class="view"></div>
+
+      <section class="card" id="roomCard" aria-label="Room and thermostat">
+        <div class="frame chamf"><div class="inner chamf-in carbon">
+          <div class="tabrow"><div class="tab"><h2>ROOM</h2><span class="tstate" id="modeName">[—]</span></div></div>
+          <div class="rbody">
+            <div class="rleft">
+              <span class="k">ROOM NOW</span>
+              <div class="rtemp"><b class="tn" id="roomT">--</b><span id="roomU">°F</span></div>
+              <span class="msg" style="padding:0" id="roomRh"></span>
+              <div class="rbatt" id="battBox" hidden><span class="k">BATTERY</span><b class="tn" id="battV">--</b><span class="bu">V</span><span class="bf" id="battFlow"></span></div>
+              <span class="chip notch" style="align-self:flex-start;margin-top:4px;font-size:10px" id="shutChip">SHUT-OFF AT 75°F</span>
+            </div>
+            <div class="rright" id="spBox">
+              <div class="spdial">
+                <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+                  <defs><linearGradient id="spA" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="136" y2="0"><stop offset="0" stop-color="#f2a93b"></stop><stop offset="1" stop-color="#ff6a2c"></stop></linearGradient></defs>
+                  <path d="M36.16,123.84 L30.5,129.5 M23.87,108.6 L20.3,110.42 M17.78,89.86 L13.82,90.48 M17.78,70.14 L13.82,69.52 M23.87,51.4 L20.3,49.58 M36.16,36.16 L30.5,30.5 M51.4,23.87 L49.58,20.3 M70.14,17.78 L69.52,13.82 M89.86,17.78 L90.48,13.82 M108.6,23.87 L110.42,20.3 M123.84,36.16 L129.5,30.5 M136.13,51.4 L139.7,49.58 M142.22,70.14 L146.18,69.52 M142.22,89.86 L146.18,90.48 M136.13,108.6 L139.7,110.42 M123.84,123.84 L129.5,129.5" stroke="#3b4752" stroke-width="1.4" fill="none"></path>
+                  <path d="M40.4,119.6 A56,56 0 1 1 119.6,119.6" fill="none" stroke="#18202a" stroke-width="10" stroke-linecap="round"></path>
+                  <path id="spArc" d="" fill="none" stroke="url(#spA)" stroke-width="10" stroke-linecap="round"></path>
+                  <circle id="spRoom" cx="-20" cy="-20" r="4.5" fill="#9cb8d2" stroke="#06080b" stroke-width="2"></circle>
+                  <circle id="spKnob" cx="-20" cy="-20" r="8" fill="#fff3e2" stroke="#ff7a2c" stroke-width="3"></circle>
+                  <text id="spLo" x="30" y="146" text-anchor="middle" font-size="10" fill="#8d9aa7">40</text>
+                  <text id="spHi" x="130" y="146" text-anchor="middle" font-size="10" fill="#8d9aa7">70</text>
+                </svg>
+                <div class="c"><small>HOLD AT</small><b class="tn" id="spT">--</b><em>● room</em></div>
+              </div>
+              <div style="display:flex;gap:12px">
+                <button class="step notch" style="width:52px" id="spDown" type="button" aria-label="Lower the setpoint">−</button>
+                <button class="step notch" style="width:52px" id="spUp" type="button" aria-label="Raise the setpoint">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="msg" id="autoMsg" style="padding-top:10px"></p>
+          <p class="msg" id="dualMsg" style="padding-top:4px"></p>
+          <div class="seg pad" role="group" aria-label="Mode" id="modeSeg">
+            <button type="button" data-m="manual">MANUAL</button>
+            <button type="button" data-m="thermo">THERMOSTAT</button>
+            <button type="button" data-m="frost">FROST GUARD</button>
+          </div>
+        </div></div>
+      </section>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="v-hist" class="view" aria-label="History" hidden>
+      <div class="seg five" role="group" aria-label="Time range" id="histSeg">
+        <button type="button" data-r="hour">HOUR</button>
+        <button type="button" data-r="day">24 H</button>
+        <button type="button" data-r="week">WEEK</button>
+        <button type="button" data-r="month">MONTH</button>
+        <button type="button" data-r="year">YEAR</button>
+      </div>
+      <div id="histBody" class="view"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="v-set" class="view" aria-label="Settings" hidden></section>
+
+    <!-- DIAGNOSTICS -->
+    <section id="v-diag" class="view" aria-label="Diagnostics" hidden></section>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Main" id="tabs"></nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="offline" hidden>
+  <div class="box">
+    <h2>CAN'T REACH THE HEATER</h2>
+    <p id="offWhy">The controller isn't answering. Is the phone on the home WiFi?</p>
+    <p id="offTry" style="font-size:13px;color:#8d9aa7">Trying again every few seconds</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn" type="button" id="offNow">TRY NOW</button>
+      <button class="btn ghost" type="button" id="offAddr">CHANGE ADDRESS</button>
+    </div>
+    <button class="link" type="button" id="offNotify" style="text-align:center;margin-top:8px">Notifications</button>
+  </div>
+</div>
+
+<script src="heater.js"></script>
+<script src="faces.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -6,3 +6,11 @@ build/
 Thumbs.db
 tools/bus_sim/bus_sim
 tools/bus_sim/bus_sim.exe
+
+# Android app: build output and the signing key never go in the repo
+app/build/
+*.apk
+*.jks
+*.keystore
+keystore_password.txt
+signing/

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Turn web_src/*.html + core.js into the PROGMEM .h tabs of the ESP32 sketch.
+"""Turn web_src/*.html + core.js into the PROGMEM .h tabs of the ESP32 sketches
+(same pages in firmware/shedlynk_s3 and firmware/heater_web_esp32 - run it once for each).
 v1.7: pages are stored gzipped (about a quarter of the flash, and faster to load);
 the ESP32 sends them with Content-Encoding: gzip, which every browser understands.
 v1.9.4: also the home-screen icon (icons/*.png, drawn in icons/icon.svg) -> web_icons.h,
@@ -8,9 +9,8 @@ Usage: python3 build_pages.py <sketch_dir>"""
 import os, sys, gzip
 
 SRC = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SRC, '..', '..', 'firmware', 'heater_web_esp32')
-PAGES = [('core.js', 'web_core.h', 'CORE_JS'), ('burner.html', 'web_burner.h', 'PAGE_BURNER'),
-         ('lcd.html', 'web_lcd.h', 'PAGE_LCD'), ('dash.html', 'web_dash.h', 'PAGE_DASH'),
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SRC, '..', 'firmware', 'shedlynk_s3')
+PAGES = [('core.js', 'web_core.h', 'CORE_JS'), ('twin.html', 'web_twin.h', 'PAGE_TWIN'),
          ('hist.html', 'web_hist.h', 'PAGE_HIST'), ('manifest.json', 'web_manifest.h', 'MANIFEST_JSON')]
 ICONS = [('icons/icon-192.png', 'ICON_192'), ('icons/icon-512.png', 'ICON_512'), ('icons/icon-48.png', 'ICON_48')]
 

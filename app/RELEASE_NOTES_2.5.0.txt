@@ -1,0 +1,26 @@
+Shed Heater app 2.5.0 (Nov 27 2026) - versionCode 13, signed with the same key as every earlier version
+(cert SHA-256 97588057...5eda24), so it installs right over 2.4.0. Settings and the phone's choices stay.
+
+NEW
+- Settings > HOME STYLE (top of Settings): Classic (the cards you have now - still the default), Ember, Big Dial,
+  Tiles, Midnight. Saved on the phone only. The eye button previews one without switching.
+- With anything but Classic: Home = the face, and the heater cards / levels / modes / START-STOP move to a new
+  HEATERS tab. Tabs: Home, Heaters, History, Diagnostics, Settings.
+- Face colours mean the same everywhere: grey off, yellow starting (glow plug), red-orange heating, orange holding,
+  blue cooling, red FAULT (a fault code or a heater not answering - tap the line under the number for Diagnostics).
+- Face ON = thermostat at the setpoint (if the room is only a little under the setpoint, where the thermostat
+  wouldn't start one by itself, it starts the lead heater). Face OFF = Manual + both heaters off (frost guard too).
+  -/+ on a face moves the thermostat setpoint.
+- "68 in about 12 min" comes from how fast the room has been warming over the last 10 minutes.
+
+HISTORY
+- Every range: CHAMBERS, POWER LEVEL, ROOM, BATTERY (finer for hour/24 h, hourly for the week, per day for the
+  month, per month for the year), then run time + level mix at the bottom of week/month/year.
+- Gone: run time per hour, starts per day/month, light-up time, battery charge %, the charging/draining/resting split.
+- Battery charts show dashed lines at 11.8 V (low) and 11.5 V (no new starts) when the battery got near them.
+
+NEEDS ShedlYnk 1.5.0 for: the low-battery state (LOW / LOW - NO STARTS on the battery readouts) and the 24 h graph
+surviving restarts. Everything else works with 1.4.0 too.
+
+Build: source_v2_5_0.tgz -> source/build.sh (SDK=<build-tools + android.jar> KS=<signing folder>).
+Fonts added: Outfit + Space Grotesk (SIL OFL, fonts/OFL.txt).

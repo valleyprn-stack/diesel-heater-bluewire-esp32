@@ -151,6 +151,19 @@ The display shows the new level when you send UP/DOWN this way, and starts / sto
 
 The bus simulator in `tools/bus_sim` replays these timings and checks for collisions if you change the scheduling.
 
+## Later findings (Nov - Dec 2026)
+
+Things learned running two of these heaters off one bridge, with and without their displays:
+
+- **Settings button = `0x5E`** on both display types we have (seen in the log, not used by the controller).
+- **No display needed.** One Nano runs two heaters standalone (one blue wire each, D2 and D3) by sending the `0x59` / `0x50` heartbeat itself. The two conversations have to take turns: starting a frame on one wire while the other heater is answering garbles the reply.
+- **Spikes.** An edge pair closer than 1 ms is noise. Throw the pair away as a whole and keep the pulse's real length; dropping only one edge splits a pulse and scrambles the byte.
+- **Level presses are ignored until the heater is hot.** Glow plug off is too early. What works: glow plug off and chamber over 100 C, then single up / down presses, waiting for the status word to show the new level before the next.
+- **Start-up and shutdown words** with no named low byte: `955D`, `9142`, `9242`, `9281`, `9282` while starting, `9600` shutting down. A clean shutdown with the glow plug on walks `9B3F` / `933F` / `963F` / `973F`.
+- **The cheaper clock display has a temp-control mode** (spam its buttons and it flips into it; hold its settings button to get back). In that mode the status words don't decode with the table above, and a heater can read as off while it's burning.
+- **Fuel pump (scoped on one heater):** about 4.6 Hz at full rate with a 36 - 38 ms pulse. Once warm the ECU holds the chamber near 200 C by dropping the pump to about 2.8 Hz and back on its own. The level and the status word do not change when it does, so the pump rate can't be read from this bus.
+- **A 16 MHz Nano's "115200" is really 117647 baud** (2.1 % fast). An ESP32 listening at 115200 tolerates it until the cold moves the Nano's clock. Listen at 117647.
+
 ## Still unknown
 
 - Flags bit 1.

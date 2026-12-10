@@ -1,0 +1,141 @@
+v2.2.2 (Nov 23 2026)
+  - False "both glow plugs" alert fixed: a glow report from a heater that's RUNning with its chamber
+    over 100 C is ignored for the alert (it was a garbled word), and the alert needs 4 s instead of 2.
+  - Use with Nano bridge v2.1.0 (shed_master_v1_0\shedlynk_nano_v1_1): takes turns on the two wires,
+    real spike filter, knows the start-up codes.
+
+HEATER WEB CONTROLLER - version history (moved out of the .ino in v2.2 so the code reads cleaner)
+=================================================================================================
+
+ v2.2.1 - single paced presses, temp-mode words can't stop anything (Nov 20, late)
+  Heater 2's display flipped to temp mode during
+  level jumps (the bridge's LEVEL n steps it about a press a second); JR's
+  own spaced-out taps never upset it. And while it was in temp mode two of
+  its words read as COOL / OFF: the controller believed "lead stopped" and
+  shut heater 1 down.
+   - Every level change (buttons AND thermostat / helper) goes out as single
+     + / - presses: one press, wait for the heater to show the new level
+     (up to 8 s), then 4 s before the next. No answer: again in 20 s; 3 in a
+     row: give up (the thermostat asks again on its next level check). The
+     thermostat's level is kept as a target until the heater shows it.
+     No more LEVEL n to the Nano.
+   - A burning heater only counts as stopped once its words are clean: a
+     stop read within a minute of garbled words, or OFF straight from
+     burning with the chamber over 100 C, counts as unreadable. So no "lead
+     stopped", no START / STOP pressed, no "stopped at its display" -> Manual,
+     no false "started" / "not warming". A real stop (purge, clean words)
+     reads as before; so do running heaters and heaters at rest.
+   - Settings button = 0x5E on both displays (Nov 20 log). Not used yet.
+   - /api/words: every status word both heaters sent (last 200 changes),
+     unfiltered - to decode what temp mode / the settings screen send.
+  - Tests: tests\esp32_host\run221.sh tempmode (new: garbled -> COOL -> OFF on the
+    lead and the helper, OFF straight from burning, and a real stop); levels /
+    life / autolevel count single presses, >= 4 s apart. Traces v221_*.txt.
+ v2.2 - the clean-up (Nov 20 night): heater_life.h, chamber guard removed, 2.1.5 in.
+ v2.1.5 - helper didn't come on a cold thermostat start (Nov 20 evening)
+  - Room 45 F, setpoint 70 F: "heater 1 leads, heater 2 helps once it's lit" - then
+    heater 2 never came. Switching Thermostat on (or changing any setting) makes
+    the controller look again right away; if it looked in the second or two
+    between asking heater 1 to start and heater 1 showing RUN, it saw "both off",
+    wiped the warm-up (helper plan gone), re-picked heater 2 as lead (its turn
+    next), then followed heater 1 as the lead with the helper marked "done" -
+    so not even the "lead flat out 20 min" call-in could bring heater 2.
+  - A heater with a start waiting in the gate, or ON sent in the last 45 s, now
+    counts as on. tests\esp32_host\run215.sh race reproduces it (fails on 2.1.4).
+ v2.1.4 - levels wait until the heater is hot (Nov 20)
+  - Heater 2 ignores level changes until it's properly up to heat - the glow
+    plug going off (what 2.1.3 waited for) is too early. The bridge then
+    pressed + up to 8 times into a heater that wasn't listening.
+  - A heater is "ready" for a level change once its glow plug is off AND its
+    chamber is over 100 C (212 F); with no chamber reading, 90 s after the
+    glow plug went off; and always once it's been burning 5 min.
+    Both the level buttons AND the thermostat wait for it now.
+  - Level target re-sent every 30 s (like the thermostat), 6 tries.
+  - Event log keeps the last 40 lines (was 24).
+ v2.1.3 - level buttons (Nov 20)
+  - Spamming + during a start (the heater ignores level changes until it's lit)
+    flipped heater 2's clock display into temp mode, and the controller can't
+    read the heater in that mode - it looked off while it was burning.
+  - Now a level from the page / app is a TARGET: /api/cmd?c=level&n=1-6 (and
+    up / down move the target one step). It's held through the start and sent
+    once the heater is burning, re-sent every 20 s until the heater shows it
+    (6 tries), dropped if the heater stops or the thermostat takes over.
+    Nothing gets sent while it's still lighting, so there's nothing to spam.
+  - START is refused while a heater's status can't be read but its chamber is
+    hot (it's almost certainly burning - on this bus START is a power press).
+ v2.1.2 - false "glow plug came back on ... re-lighting" alerts (Nov 19, heater 2)
+  - One noisy status line on heater 2's wire can flip the glow plug bit, so
+    the phase read PREHEAT/IGNITION for a single line in the middle of a
+    burn. v2.0.1 already made a state or level change wait for a second line
+    that agrees; now a phase or glow plug change waits the same way.
+  - And the re-light alert itself only goes up once the heater has really
+    been back in preheat / ignition for 5 s (a real re-light runs the glow
+    plug 30 s+). The false ones were also being counted as flame-outs in
+    the history - they won't be now.
+ v2.1.1 (history data for app v2.1.1's graphs - everything in v2.1 below too)
+  - The last 24 h, one sample a minute, per heater: chamber, power level and
+    state, plus the room (RAM, ~14 KB; starts over after a restart):
+    /api/history?span=day  {"step":60,"c":[..],"c2":[..],"r":[..],"s":"..","s2":"..","l":"..","l2":".."}
+  - /api/history (last hour, 15 s) also has "l" / "l2": power level per sample.
+  - Chamber per heater per day, saved in flash (/hist_c.bin, a year): seconds
+    lit, average / hottest / coolest chamber while lit (coolest once it's
+    been lit 10 min), average level. /api/hist "cham":[[day, lit1, avg1, max1,
+    min1, lvl1x10, lit2, avg2, max2, min2, lvl2x10], ...] (avg tenths C,
+    max/min whole C, null when there's nothing).
+ v2.1 (for Shed Heater app v2.1 - the PC page is unchanged)
+  - Lead heater when NOT taking turns: "dFix" picks heater 1 or heater 2 for
+    the thermostat and frost guard (before, it was always heater 1). If that
+    heater isn't answering or faulted, the other one leads. /api/auto?dFix=1|2,
+    status auto.dFix; auto.lead now says who leads next in both cases.
+  - The helper's off point must sit at least 2 F below the point where both
+    heaters start (dOff < dBand - 1.1 C), or /api/auto refuses it.
+  - Chamber guard switched off once on the first boot of v2.1 (JR doesn't
+    need it - his chambers never run that cold). It's still there: the PC
+    page's toggle turns it back on if ever wanted.
+  - Log line when the lead heater choice changes.
+  - TWO HEATERS FIX (Nov 18 test): heater 1 dropped off the bus for a second
+    while its glow plug came on; the controller took that as "both off",
+    reset the warm-up and wrote the helper off for the night, so heater 2
+    never started. A heater that stops answering for under a minute now
+    keeps its place (no reset, the helper isn't stopped or cancelled).
+  - LOW BATTERY alerts: a resting heater reads the SHARED battery, so it only
+    counts once nothing has drawn on it for 90 s (no glow plug / fan sag from
+    the other heater), low readings must keep coming for 2 min before it
+    warns, it stays up 5 min after the last one (no flicker - the heaters
+    report whole volts), and the same alert isn't logged again within 10 min
+    (Nov 18 the log was nothing but "H2 ALERT low battery"). The history's
+    "lowest battery" uses the same resting readings.
+============================================================================
+ Talks to the Nano bus bridge over Serial2 and serves the phone page.
+ Pair with heater_bridge_nano_v20 (two heaters, D2 + D3). With the old Nano
+ bridge v1.2 it still runs heater 1 exactly like v1.9.5 did.
+
+ v2.0
+  - TWO HEATERS. Every heater gets its own status, alerts, chamber guard,
+    stats (today / total / starts / light-up), chamber graph and controls.
+    Heater 2 not plugged in yet? The page shows it as "not connected" and
+    everything runs on heater 1 like before.
+  - GLOW PLUG STAGGER (dual.h). The shed can't run both glow plugs at once:
+    every start and stop the controller sends - from the page, the thermostat,
+    frost guard, the master shut-off, the keep-running check - waits until the
+    other heater is clear (not starting, lit with its chamber at 100 C, not
+    shutting down). The page shows what's waiting and why.
+  - THERMOSTAT WITH TWO HEATERS: one heater leads each warm-up and they take
+    turns. Room more than 12 F (adjustable) under the setpoint -> the other one
+    helps once the lead is lit, then shuts off when the room gets there. One
+    heater flat out 20 min and still 5 F+ short -> the helper comes back and
+    stays on with it. Frost guard and Manual: one heater (frost guard takes turns).
+  - NEW PAGE: both heaters side by side, each with its own animated cutaway,
+    START / STOP and level buttons, so heaters started at their own displays
+    can be stopped one at a time from the phone. One page now (the three old
+    styles are retired - /burner /lcd /dash all open it).
+  - /api/status: "heaters":[{...},{...}] + the old single-heater fields (the
+    heater that's doing the most), so the v1.3 app keeps working until the
+    v2.0 app is in. /api/cmd takes h=1|2|all. /api/auto: dual, dBand, dOff, dAlt.
+  - History: run time per heater per day (new file; the old history is kept).
+
+ v1.9.5 smooth hold, v1.9.4 icon, v1.9.3 WiFi sleep off, v1.9.2/v1.9.1 black
+ box, v1.9 history, v1.8 master shut-off + keep-running check, v1.7 chamber
+ guard, v1.6 room sensor + auto modes, v1.5 LED + GPIO4, v1.4 phases/stats -
+ all still in, see heater_controller_v1_9_5 and the READMEs.
+

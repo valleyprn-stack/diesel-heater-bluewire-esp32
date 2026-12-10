@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="notifications"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_bell"
+        android:shortcutShortLabel="@string/sc_notify"
+        android:shortcutLongLabel="@string/sc_notify">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.jr.shedheater"
+            android:targetClass="com.jr.shedheater.NotifyActivity" />
+    </shortcut>
+</shortcuts>

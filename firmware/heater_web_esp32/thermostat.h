@@ -64,9 +64,6 @@ struct AutoCfg {
     bool     frIdle = true;       // frost guard idles instead of shutting off on cold nights
     uint16_t coldRestMin = 90;    // "cold night" = had to restart within this long after a stop
     bool     dispManual = true;   // a stop at the heater's own display switches to Manual (used by the caller)
-    // chamber guard (runs in every mode - see chamber_guard.h)
-    bool     chGuard = true;      // bump the level if the chamber runs too cold
-    float    chFloor = 120.0f;    // chamber floor, C (248 F)
 };
 
 struct AutoIn {

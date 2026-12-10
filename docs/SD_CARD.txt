@@ -1,0 +1,54 @@
+SHEDLYNK - SD CARD  (for firmware 1.3.0 and up; was "Shed Master")
+===================================================
+
+PUTTING IT ON THE CARD
+  1. Use a FAT32 card. 32 GB or smaller comes FAT32 from the factory. A bigger card
+     usually ships as exFAT, which the screen can't read, so reformat it as FAT32 first.
+  2. Copy this whole "shedlynk" folder to the TOP of the card, so you end up with
+         X:\shedlynk\anim\boot.sma
+     and NOT X:\sd_card\shedlynk\... or X:\shedlynk\shedlynk\...
+  3. Power the screen OFF, push the card into the slot, power it back on.
+     (Card already in and screen running? Setup > System > RELOAD ART picks it up.)
+
+WHAT'S IN HERE
+  anim\      the animations the screen plays. The 3D style is the fifteen .sma files right in here
+             (about 7.6 MB). Every other style is a sub-folder with the same fifteen names:
+               anim\cartoon\  anim\thermal\  anim\neon\  anim\pixel\
+             Pick the style on the screen: SETUP > ART (firmware 1.2 and up). A new folder of
+             .sma files in here shows up as another style after RELOAD ART.
+             The fifteen clips in each style:
+               boot            startup intro (tap the screen to skip it)
+               w_ignite        full-width "lighting up" piece when you press ON
+               w_shutdown      full-width "shutting down" piece when you press OFF
+               c_off  c_glow  c_light  c_burn_lo  c_burn_md  c_burn_hi  c_stop  c_cool
+                               the live cut-away heater on each heater's own screen,
+                               picked by what that heater is really doing right now
+               spin_off  spin_glow  spin_burn  spin_cool
+                               the 3D HEATER screen saver: one turn every 15 s, picks
+                               the clip for whichever heater is working hardest
+             A missing or broken file never stops the screen: that spot just draws
+             without the animation, and Setup > Diag says which one is missing.
+  preview\   the same animations as GIFs (one folder per style), to watch on the PC.
+             The screen doesn't use these. Delete them if you want the room.
+  theme\     your own backgrounds go here (empty to start). See below.
+  theme_examples\
+             the stock backgrounds that are built into the firmware, as JPEGs, to
+             start from if you want to paint your own.
+
+YOUR OWN BACKGROUNDS (theme)
+  Put a 480 x 320 JPEG in theme\ with one of these names and it replaces the
+  built-in one at the next power-up or RELOAD ART:
+      bg_home.jpg       home screen
+      bg_home_lit.jpg   home screen with the dial lit up (the dial shows this one
+                        up to the room temperature, so it has to line up with bg_home)
+      bg_heater.jpg     a heater's own screen
+      bg_mode.jpg       the MODE screen
+      bg_setup.jpg      the settings screens
+      bg_saver.jpg      behind the screen savers
+  Save as a plain ("baseline") JPEG, not "progressive", or it won't draw.
+  Bad file = the screen quietly uses the built-in one.
+
+CHANGING THE CARD WITHOUT PULLING IT
+  Browse to  http://shedlynk.local/files   (or http://192.168.1.236/files)
+  From there you can download, upload, make folders, delete, and hit RELOAD so the
+  screen picks up what you changed. Same WiFi as the screen; no app needed.
